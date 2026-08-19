@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { CATEGORY_MAP } from '../lib/site';
+import { readingTime } from '../lib/format';
+
+const posts = (await getCollection('posts'))
+  .filter((p) => p.data.category !== 'snippet') // 碎碎念是独立动态页
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+// 按年 → 按月分组
+const years = new Map<number, Map<number, CollectionEntry<'posts'>[]>>();
+for (const p of posts) {
+  const y = p.data.date.getFullYear();
+  const m = p.data.date.getMonth();
+  if (!years.has(y)) years.set(y, new Map());
+  const months = years.get(y)!;
+  if (!months.has(m)) months.set(m, []);
+  months.get(m)!.push(p);
+}
+const yearEntries = [...years.entries()].sort((a, b) => b[0] - a[0]);
+---
+
+<BaseLayout
+  title="归档 · Lisk's Blog"
+  description={`全部 ${posts.length} 篇文章按时间归档。`}
+  skin="essay"
+  path="/archive"
+>
+  <div class="min-h-screen bg-[#F9F8F6] text-[#1c1c1c]">
+    <div class="mx-auto max-w-3xl px-6 py-16 md:py-24">
+      <p class="text-[11px] uppercase tracking-[0.28em] text-[#1c1c1c]/40">
+        Archive · Editorial 风格
+      </p>
+      <h1 class="mt-5 font-serif text-6xl font-normal leading-[0.95] tracking-tighter">
+        归档
+      </h1>
+      <p class="mt-5 font-serif text-lg italic text-[#1c1c1c]/60">
+        共 {posts.length} 篇文章，按时间倒序陈列。
+      </p>
+
+      <div class="mt-14">
+        {
+          yearEntries.map(([year, months]) => (
+            <section class="border-t border-[#1c1c1c]/10 py-10 first:border-t-0" aria-label={`${year} 年`}>
+              <div class="flex items-baseline gap-5">
+                <h2 class="font-serif text-5xl tracking-tighter text-[#1c1c1c]">{year}</h2>
+                <span class="text-[11px] uppercase tracking-[0.2em] text-[#1c1c1c]/35">
+                  {
+                    [...months.values()].reduce((n, l) => n + l.length, 0)
+                  } 篇
+                </span>
+              </div>
+
+              <div class="mt-6 space-y-8">
+                {
+                  [...months.entries()]
+                    .sort((a, b) => b[0] - a[0])
+                    .map(([m, list]) => (
+                      <div>
+                        <h3 class="mb-2 font-sans text-[11px] uppercase tracking-[0.22em] text-[#1c1c1c]/40">
+                          {m + 1} 月
+                        </h3>
+                        <ul>
+                          {
+                            list.map((p) => {
+                              const cat = CATEGORY_MAP[p.data.category];
+                              return (
+                                <li>
+                                  <a
+                                    href={`/${p.data.category}/${p.id}`}
+                                    class="group flex items-baseline gap-4 border-b border-[#1c1c1c]/10 py-3.5 transition-colors duration-300 hover:bg-[#1c1c1c]/[0.02]"
+                                  >
+                                    <time class="w-8 shrink-0 text-right text-[13px] tabular-nums text-[#1c1c1c]/35">
+                                      {String(p.data.date.getDate()).padStart(2, '0')}
+                                    </time>
+                                    <span
+                                      class="h-[6px] w-[6px] shrink-0 rounded-full opacity-60 transition-opacity duration-200 group-hover:opacity-100"
+                                      style={`background:${cat.accent}`}
+                                      aria-hidden="true"
+                                    />
+                                    <span class="min-w-0 flex-1 truncate font-serif text-[17px] tracking-tight text-[#1c1c1c] transition-all duration-500 group-hover:italic">
+                                      {p.data.title}
+                                    </span>
+                                    <span class="hidden shrink-0 text-[11px] uppercase tracking-[0.14em] text-[#1c1c1c]/35 sm:block">
+                                      {cat.label}
+                                    </span>
+                                    <span class="hidden shrink-0 text-[12px] tabular-nums text-[#1c1c1c]/35 md:block">
+                                      {readingTime(p.body)} 分钟
+                                    </span>
+                                  </a>
+                                </li>
+                              );
+                            })
+                          }
+                        </ul>
+                      </div>
+                    ))
+                }
+              </div>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</BaseLayout>

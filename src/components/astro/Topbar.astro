@@ -1,0 +1,144 @@
+---
+import { SITE, CATEGORIES } from '../../lib/site';
+import NavPopover from '../react/NavPopover.tsx';
+import type { SearchPost } from '../react/SearchModal.tsx';
+import type { CategoryKey } from '../../lib/site';
+
+interface Props {
+  path?: string;
+  posts: SearchPost[];
+  skin: CategoryKey;
+}
+
+const { path, posts, skin } = Astro.props;
+const active = path ?? Astro.url.pathname;
+
+function isActive(href: string): boolean {
+  if (href === '/') return active === '/';
+  return active.startsWith(href);
+}
+
+const PRIMARY = [
+  { href: '/', label: '首页', accent: '#1c1c1c' },
+  ...CATEGORIES.map((c) => ({ href: `/${c.key}`, label: c.label, accent: c.accent })),
+];
+const SECONDARY = [
+  { href: '/books', label: '读书' },
+  { href: '/guestbook', label: '留言' },
+  { href: '/now', label: 'Now' },
+  { href: '/about', label: '关于' },
+];
+---
+
+<header class="sticky top-0 z-40 border-b border-gray-200 bg-white relative">
+  <div class="mx-auto flex h-14 max-w-[1440px] items-center gap-1 px-4 md:px-6">
+    <!-- VitePress 风格顶栏按钮：展开浮窗（文章折叠列表 + 主题 + 社交） -->
+    <div class="-ml-2">
+      <NavPopover client:load posts={posts} defaultSkin={skin} />
+    </div>
+
+    <!-- Logo -->
+    <a href="/" class="mr-3 flex items-baseline gap-2 px-1 md:mr-5" aria-label="四相集首页">
+      <span class="font-serif text-[19px] font-medium tracking-[0.08em] text-[#1d1d1f]">
+        四相集
+      </span>
+      <span class="hidden text-[9px] uppercase tracking-[0.28em] text-gray-400 sm:block">
+        {SITE.nameEn}
+      </span>
+    </a>
+
+    <!-- 主导航：主栏目 + 分隔线 + 次要页面 -->
+    <nav class="hidden items-center gap-0.5 md:flex" aria-label="主导航">
+      {
+        PRIMARY.map((item) => {
+          const current = isActive(item.href);
+          return (
+            <a
+              href={item.href}
+              aria-current={current ? 'page' : undefined}
+              class:list={[
+                'group relative flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors duration-200',
+                current
+                  ? 'font-medium text-[#1d1d1f]'
+                  : 'text-gray-500 hover:text-[#1d1d1f]',
+              ]}
+            >
+              <span
+                class:list={[
+                  'h-[6px] w-[6px] rounded-full transition-opacity duration-200',
+                  current ? 'opacity-100' : 'opacity-25 group-hover:opacity-60',
+                ]}
+                style={`background:${item.accent}`}
+                aria-hidden="true"
+              />
+              {item.label}
+              <span
+                class:list={[
+                  'absolute inset-x-2 bottom-[2px] h-[2px] origin-center rounded-full transition-transform duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)]',
+                  current ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100',
+                ]}
+                style="background:var(--skin-accent)"
+                aria-hidden="true"
+              />
+            </a>
+          );
+        })
+      }
+
+      <span class="mx-2 h-4 w-px bg-gray-200" aria-hidden="true" />
+
+      {
+        SECONDARY.map((item) => {
+          const current = isActive(item.href);
+          return (
+            <a
+              href={item.href}
+              aria-current={current ? 'page' : undefined}
+              class:list={[
+                'group relative rounded-md px-2.5 py-1.5 text-[13px] transition-colors duration-200',
+                current
+                  ? 'font-medium text-[#1d1d1f]'
+                  : 'text-gray-400 hover:text-[#1d1d1f]',
+              ]}
+            >
+              {item.label}
+              <span
+                class:list={[
+                  'absolute inset-x-2 bottom-[2px] h-[2px] origin-center rounded-full transition-transform duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)]',
+                  current ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100',
+                ]}
+                style="background:var(--skin-accent)"
+                aria-hidden="true"
+              />
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <!-- 右侧：搜索按钮 -->
+    <div class="ml-auto flex items-center gap-1">
+      <button
+        data-search-trigger
+        class="group relative flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition-colors duration-200 hover:bg-gray-100 hover:text-[#1d1d1f]"
+        aria-label="搜索文章（快捷键 Ctrl/⌘ + K）"
+        title="搜索文章（⌘K）"
+      >
+        <svg
+          class="h-[17px] w-[17px] transition-transform duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)] group-hover:scale-110 group-hover:-rotate-6"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <circle cx="7" cy="7" r="4.5" />
+          <path d="m10.5 10.5 3 3" stroke-linecap="round" />
+        </svg>
+        <span
+          class="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-inset ring-transparent transition-all duration-300 group-hover:ring-[#1d1d1f]/15"
+          aria-hidden="true"
+        />
+      </button>
+    </div>
+  </div>
+</header>

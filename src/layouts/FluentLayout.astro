@@ -1,0 +1,146 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import StyleSwitcher from '../components/react/StyleSwitcher.tsx';
+import TocScroll from '../components/react/TocScroll.tsx';
+import CommentsSection from '../components/react/CommentsSection.tsx';
+import { CATEGORY_MAP } from '../lib/site';
+import { formatDateShort, readingTime } from '../lib/format';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  body: string;
+  headings: Heading[];
+}
+
+const { post, headings } = Astro.props;
+const minutes = readingTime(post.body);
+const related = (await getCollection('posts'))
+  .filter((p) => p.data.category === 'tech' && p.id !== post.id)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+---
+
+<BaseLayout
+  title={`${post.data.title} · 技术 · 四相集`}
+  description={post.data.description}
+  skin="tech"
+  path="/tech"
+>
+  <div class="min-h-screen bg-[var(--skin-bg)] transition-colors duration-300">
+    <div class="mx-auto max-w-7xl px-5 py-10 md:px-10 md:py-14">
+      <!-- 面包屑 -->
+      <nav class="flex flex-wrap items-center gap-2 text-[13px] text-[var(--skin-muted)]" aria-label="面包屑">
+        <a href="/tech" class="flex items-center gap-1.5 text-[#0078d4] transition-colors duration-150 hover:text-[#106ebe]">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3 2 8l6 5M2 8h12" />
+          </svg>
+          技术
+        </a>
+        <span aria-hidden="true">/</span>
+        <span class="truncate">{post.data.title}</span>
+      </nav>
+
+      <!-- 网格：正文 + 固定目录 -->
+      <div class="mt-10 grid grid-cols-1 gap-12 xl:grid-cols-12">
+        <div class="xl:col-span-8">
+          <!-- 标题 -->
+          <header>
+            <h1 class="text-3xl font-semibold leading-[1.25] tracking-tight text-[var(--skin-text)] md:text-4xl">
+              {post.data.title}
+            </h1>
+            <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 text-[13px] text-[var(--skin-muted)]">
+              <time datetime={post.data.date.toISOString()}>{formatDateShort(post.data.date)}</time>
+              <span aria-hidden="true">·</span>
+              <span>{minutes} 分钟读完</span>
+              <span aria-hidden="true">·</span>
+              <span>{CATEGORY_MAP.tech.style} 风格</span>
+              <div class="flex flex-wrap gap-2">
+                {
+                  post.data.tags.map((t) => (
+                    <span class="rounded bg-[#0078d4]/10 px-2 py-0.5 text-[12px] font-medium text-[#0078d4]">
+                      {t}
+                    </span>
+                  ))
+                }
+              </div>
+              <span class="ml-auto">
+                <StyleSwitcher client:load defaultSkin="tech" />
+              </span>
+            </div>
+            <p class="mt-5 max-w-2xl text-[15px] leading-relaxed text-[var(--skin-muted)]">
+              {post.data.description}
+            </p>
+          </header>
+
+          <!-- 正文 -->
+          <article id="article-root" class="article skin-article mt-10">
+            <slot />
+          </article>
+
+          <!-- 评论区 -->
+          <CommentsSection client:load slug={post.id} />
+
+          <!-- 相关阅读：Fluent 卡片 -->
+          <section class="mt-20" aria-label="相关阅读">
+            <h2 class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--skin-faint)]">
+              继续阅读
+            </h2>
+            <div class="mt-5 grid gap-4 sm:grid-cols-3">
+              {
+                related.map((p) => (
+                  <a
+                    href={`/tech/${p.id}`}
+                    class="group rounded-lg border border-white/30 bg-white/70 p-5 shadow-[0_1.6px_3.6px_rgba(0,0,0,0.13),0_0.3px_0.9px_rgba(0,0,0,0.1)] backdrop-blur-xl transition-all duration-200 ease-out hover:-translate-y-1 hover:border-white/60 hover:bg-white/85 hover:shadow-[0_6.4px_14.4px_rgba(0,0,0,0.18),0_1.2px_3.6px_rgba(0,0,0,0.14)] focus-visible:ring-2 focus-visible:ring-[#0078d4] focus-visible:ring-offset-2"
+                  >
+                    <span class="block text-[11px] tabular-nums text-[var(--skin-faint)]">
+                      {p.data.date.toISOString().slice(0, 10)}
+                    </span>
+                    <span class="mt-2 block text-[14.5px] font-semibold leading-snug text-[var(--skin-text)] transition-colors duration-200 group-hover:text-[#0078d4]">
+                      {p.data.title}
+                    </span>
+                    <span class="mt-1.5 block text-[12.5px] leading-relaxed text-[var(--skin-muted)]">
+                      {p.data.description}
+                    </span>
+                  </a>
+                ))
+              }
+            </div>
+          </section>
+        </div>
+
+        <!-- 右侧固定目录 -->
+        <aside class="hidden xl:col-span-4 xl:block">
+          <div class="sticky top-10">
+            <TocScroll client:load headings={headings} articleSelector="#article-root" />
+            <div class="mt-10 rounded-lg border border-[#e1e1e1] bg-white/60 p-5 backdrop-blur-xl">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--skin-faint)]">
+                本页状态
+              </p>
+              <ul class="mt-3 space-y-2 text-[13px] text-[var(--skin-muted)]">
+                <li class="flex items-center gap-2">
+                  <span class="h-1.5 w-1.5 rounded-full bg-[#00cc6a]" aria-hidden="true" />
+                  构建通过 · 静态输出
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="h-1.5 w-1.5 rounded-full bg-[#0078d4]" aria-hidden="true" />
+                  Islands JS：{minutes * 2} KB 以内
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="h-1.5 w-1.5 rounded-full bg-[#ffb900]" aria-hidden="true" />
+                  阅读皮肤可覆盖
+                </li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FeedTabs from '../components/react/FeedTabs.tsx';
+import { getCollection } from 'astro:content';
+import { SITE } from '../lib/site';
+import { NOW } from '../data/now';
+
+const posts = (await getCollection('posts'))
+  .filter((p) => p.data.category !== 'snippet')
+  .map((p) => ({
+    slug: p.id,
+    title: p.data.title,
+    description: p.data.description,
+    date: p.data.date.toISOString().slice(0, 10),
+    category: p.data.category,
+    tags: p.data.tags,
+    featured: p.data.featured,
+  }))
+  .sort((a, b) => b.date.localeCompare(a.date));
+---
+
+<BaseLayout
+  title={`${SITE.name} · Lisk's Blog`}
+  description={SITE.description}
+  skin="essay"
+  path="/"
+>
+  <div class="bg-[#F9F8F6] text-[#1c1c1c]">
+    <div class="mx-auto max-w-5xl px-6 pb-24 pt-16 md:px-10 md:pt-24">
+      <div class="grid grid-cols-1 gap-14 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <p class="text-[11px] uppercase tracking-[0.32em] text-[#1c1c1c]/40">
+            {SITE.nameEn} · Personal Journal · {new Date().getFullYear()}
+          </p>
+          <h1 class="mt-6 font-serif text-6xl font-normal leading-[0.95] tracking-tighter md:text-8xl">
+            你好，
+            <br />
+            我是<span class="font-script text-[#1c1c1c]/70">Lisk.</span>
+          </h1>
+          <p class="mt-8 max-w-md font-serif text-lg italic leading-relaxed text-[#1c1c1c]/60">
+            {SITE.description} 很高兴认识新朋友。
+          </p>
+          <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 text-[12px] uppercase tracking-[0.18em] text-[#1c1c1c]/40">
+            <a href="/snippet" class="hover-underline">碎碎念 · Notion</a>
+            <a href="/essay" class="hover-underline">随笔 · Editorial</a>
+            <a href="/tech" class="hover-underline">技术 · Fluent</a>
+            <a href="/work" class="hover-underline">作品 · Apple</a>
+          </div>
+        </div>
+
+        <!-- 右侧 Now 快照 -->
+        <aside class="lg:col-span-4">
+          <div class="lg:pt-6">
+            <p class="text-[11px] uppercase tracking-[0.24em] text-[#1c1c1c]/40">
+              Now · 此刻
+            </p>
+            <ul class="mt-5 space-y-3.5">
+              {
+                NOW.status.map((s) => (
+                  <li class="flex gap-3 text-[13.5px] leading-relaxed text-[#1c1c1c]/70">
+                    <span class="mt-[7px] h-[6px] w-[6px] shrink-0 rounded-full bg-[#0071e3]" aria-hidden="true" />
+                    {s}
+                  </li>
+                ))
+              }
+            </ul>
+            <a
+              href="/now"
+              class="mt-7 inline-block border-b border-[#1c1c1c]/20 pb-0.5 text-[12px] tracking-[0.12em] text-[#1c1c1c]/50 transition-colors duration-300 hover:border-[#1c1c1c] hover:text-[#1c1c1c]"
+            >
+              去灵感收集箱 →
+            </a>
+          </div>
+        </aside>
+      </div>
+
+      <!-- 聚合流：Tabs 筛选（React Island） -->
+      <section class="mt-24 border-t border-[#1c1c1c]/10 pt-10" aria-label="全部动态">
+        <FeedTabs client:load posts={posts} />
+      </section>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,72 @@
+---
+import { getCollection } from 'astro:content';
+import '../styles/global.css';
+import Topbar from '../components/astro/Topbar.astro';
+import SearchModal from '../components/react/SearchModal.tsx';
+import { SITE } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** 页面所属栏目对应的默认阅读皮肤 */
+  skin?: 'snippet' | 'essay' | 'tech' | 'work';
+  /** 顶栏高亮路径（默认取当前 URL） */
+  path?: string;
+}
+
+const {
+  title = SITE.name,
+  description = SITE.description,
+  skin = 'essay',
+  path,
+} = Astro.props;
+
+const posts = (
+  await getCollection('posts')
+).map((p) => ({
+  slug: p.id,
+  title: p.data.title,
+  description: p.data.description,
+  date: p.data.date.toISOString().slice(0, 10),
+  category: p.data.category,
+  tags: p.data.tags,
+}));
+posts.sort((a, b) => b.date.localeCompare(a.date));
+---
+
+<!doctype html>
+<html lang="zh-CN" data-skin={skin}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <script is:inline>
+      /* 阅读皮肤：在绘制前应用用户保存的覆盖值，避免闪烁 */
+      (function () {
+        try {
+          var s = localStorage.getItem('fourfold:skin');
+          if (s) document.documentElement.setAttribute('data-skin', s);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-white text-[#1d1d1f] antialiased">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:shadow-md"
+      >跳到主内容</a
+    >
+
+    <!-- 顶栏菜单 -->
+    <Topbar path={path} posts={posts} skin={skin} />
+
+    <main id="main" class="min-h-screen">
+      <slot />
+    </main>
+
+    <SearchModal client:load posts={posts} />
+  </body>
+</html>

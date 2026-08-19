@@ -1,0 +1,109 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import StyleSwitcher from '../components/react/StyleSwitcher.tsx';
+import CommentsSection from '../components/react/CommentsSection.tsx';
+import { CATEGORY_MAP } from '../lib/site';
+import { formatDate, readingTime } from '../lib/format';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  body: string;
+}
+
+const { post } = Astro.props;
+const minutes = readingTime(post.body);
+const others = (await getCollection('posts'))
+  .filter((p) => p.data.category === 'work' && p.id !== post.id)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+---
+
+<BaseLayout
+  title={`${post.data.title} · 作品 · 四相集`}
+  description={post.data.description}
+  skin="work"
+  path="/work"
+>
+  <div class="min-h-screen bg-[var(--skin-bg)] text-[var(--skin-text)] transition-colors duration-300">
+    <div class="mx-auto max-w-5xl px-6 py-16 md:px-8 md:py-24">
+      <!-- 居中 Hero -->
+      <header class="mx-auto max-w-3xl text-center">
+        <p class="text-[12px] font-semibold uppercase tracking-[0.24em] text-[#0071e3]">
+          作品 · Work
+        </p>
+        <h1 class="mt-5 text-4xl font-semibold leading-[1.1] tracking-tight text-[var(--skin-text)] md:text-6xl">
+          {post.data.title}
+        </h1>
+        <p class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-[var(--skin-muted)]">
+          {post.data.description}
+        </p>
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-[var(--skin-faint)]">
+          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+          <span aria-hidden="true">·</span>
+          <span>{minutes} 分钟读完</span>
+          <span aria-hidden="true">·</span>
+          <span>{post.data.role}</span>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+          <div class="flex flex-wrap justify-center gap-2">
+            {
+              post.data.stack.map((s) => (
+                <span class="rounded-full border border-[#d2d2d7] bg-white/70 px-3 py-1 text-[12px] text-[var(--skin-muted)]">
+                  {s}
+                </span>
+              ))
+            }
+          </div>
+          <span class="w-full sm:w-auto">
+            <StyleSwitcher client:load defaultSkin="work" />
+          </span>
+        </div>
+      </header>
+
+      <!-- 白色内容卡片：微妙阴影 + 精致圆角 -->
+      <article class="article skin-article skin-card mx-auto mt-14 p-7 md:mt-16 md:p-12">
+        <slot />
+      </article>
+
+      <!-- 评论区 -->
+      <CommentsSection client:load slug={post.id} />
+
+      <!-- 其他作品 -->
+      <section class="mx-auto mt-20 max-w-4xl" aria-label="其他作品">
+        <h2 class="text-center text-[12px] font-semibold uppercase tracking-[0.24em] text-[var(--skin-faint)]">
+          更多作品
+        </h2>
+        <div class="mt-8 grid gap-6 sm:grid-cols-3">
+          {
+            others.map((p) => (
+              <a
+                href={`/work/${p.id}`}
+                class="group overflow-hidden rounded-2xl bg-[var(--skin-surface)] shadow-[0_4px_12px_rgba(0,0,0,0.08)] transition-all duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)] active:scale-[0.98]"
+              >
+                <div class="overflow-hidden">
+                  <div
+                    class="flex aspect-[16/9] items-center justify-center transition-transform duration-1000 ease-[cubic-bezier(0.25,0.1,0.25,1)] group-hover:scale-105"
+                    style={`background:${p.data.cover ?? '#f0f0f2'}`}
+                  >
+                    <span class="font-serif text-2xl italic text-black/30">
+                      {p.data.title.slice(0, 2)}
+                    </span>
+                  </div>
+                </div>
+                <div class="p-5">
+                  <h3 class="text-[15px] font-semibold tracking-tight text-[var(--skin-text)]">
+                    {p.data.title}
+                  </h3>
+                  <p class="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-[var(--skin-muted)]">
+                    {p.data.description}
+                  </p>
+                </div>
+              </a>
+            ))
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

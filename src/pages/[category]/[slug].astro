@@ -1,0 +1,32 @@
+---
+import { getCollection, render } from 'astro:content';
+import NotionLayout from '../../layouts/NotionLayout.astro';
+import EditorialLayout from '../../layouts/EditorialLayout.astro';
+import FluentLayout from '../../layouts/FluentLayout.astro';
+import AppleLayout from '../../layouts/AppleLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({
+    params: { category: post.data.category, slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+
+// 核心：根据 Frontmatter 的 category 字段，动态分配不同的风格布局
+const layouts = {
+  snippet: NotionLayout,
+  essay: EditorialLayout,
+  tech: FluentLayout,
+  work: AppleLayout,
+} as const;
+
+const Layout = layouts[post.data.category];
+---
+
+<Layout post={post} body={post.body} headings={headings}>
+  <Content />
+</Layout>

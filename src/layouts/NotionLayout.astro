@@ -1,0 +1,88 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import StyleSwitcher from '../components/react/StyleSwitcher.tsx';
+import CommentsSection from '../components/react/CommentsSection.tsx';
+import { CATEGORY_MAP } from '../lib/site';
+import { formatDateShort } from '../lib/format';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+}
+
+const { post } = Astro.props;
+const others = (await getCollection('posts'))
+  .filter((p) => p.data.category === 'snippet' && p.id !== post.id)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 6);
+---
+
+<BaseLayout
+  title={`${post.data.title} · 碎碎念 · 四相集`}
+  description={post.data.description}
+  skin="snippet"
+  path="/snippet"
+>
+  <div class="min-h-screen bg-[var(--skin-bg)] transition-colors duration-300">
+    <div class="mx-auto max-w-2xl px-5 py-10 md:px-8 md:py-14">
+      <!-- 返回 -->
+      <a
+        href="/snippet"
+        class="group inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[13px] text-[var(--skin-faint)] transition-colors duration-150 hover:bg-[var(--skin-accent-soft)] hover:text-[var(--skin-text)]"
+      >
+        <span class="transition-transform duration-150 group-hover:-translate-x-0.5" aria-hidden="true">←</span>
+        碎碎念
+      </a>
+
+      <!-- 标题区 -->
+      <header class="mt-8">
+        <h1 class="text-[30px] font-bold leading-[1.3] tracking-tight text-[var(--skin-text)] md:text-[36px]">
+          {post.data.title}
+        </h1>
+        <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] text-[var(--skin-faint)]">
+          <time datetime={post.data.date.toISOString()}>{formatDateShort(post.data.date)}</time>
+          <span aria-hidden="true">·</span>
+          <span>{CATEGORY_MAP.snippet.style} 风格</span>
+          <span class="ml-auto">
+            <StyleSwitcher client:load defaultSkin="snippet" />
+          </span>
+        </div>
+      </header>
+
+      <!-- 正文：窄栏、低信噪比 -->
+      <article class="article skin-article mt-10">
+        <slot />
+      </article>
+
+      <!-- 评论区 -->
+      <CommentsSection client:load slug={post.id} />
+
+      <!-- 其他碎碎念 -->
+      <section class="mt-16 border-t border-[var(--skin-line)] pt-8" aria-label="其他碎碎念">
+        <h2 class="mb-4 text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--skin-faint)]">
+          其他碎碎念
+        </h2>
+        <ul>
+          {
+            others.map((p) => (
+              <li>
+                <a
+                  href={`/snippet/${p.id}`}
+                  class="group flex items-center gap-3 border-b border-[var(--skin-line)] py-3 pl-1 transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--skin-text)_5%,transparent)]"
+                >
+                  <span class="drag-handle select-none font-mono text-[11px] tracking-tighter text-[var(--skin-faint)]" aria-hidden="true">
+                    ⋮⋮
+                  </span>
+                  <span class="flex-1 truncate text-[14px] text-[var(--skin-text)]">{p.data.title}</span>
+                  <time class="shrink-0 text-[12px] tabular-nums text-[var(--skin-faint)]">
+                    {formatDateShort(p.data.date)}
+                  </time>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

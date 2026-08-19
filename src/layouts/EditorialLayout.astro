@@ -1,0 +1,112 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import StyleSwitcher from '../components/react/StyleSwitcher.tsx';
+import ScrollReveal from '../components/react/ScrollReveal.tsx';
+import CommentsSection from '../components/react/CommentsSection.tsx';
+import { CATEGORY_MAP } from '../lib/site';
+import { formatDate, readingTime } from '../lib/format';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  body: string;
+}
+
+const { post } = Astro.props;
+const others = (await getCollection('posts'))
+  .filter((p) => p.data.category === 'essay' && p.id !== post.id)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const minutes = readingTime(post.body);
+---
+
+<BaseLayout
+  title={`${post.data.title} · 随笔 · 四相集`}
+  description={post.data.description}
+  skin="essay"
+  path="/essay"
+>
+  <div class="min-h-screen bg-[var(--skin-bg)] text-[var(--skin-text)] transition-colors duration-300">
+    <div class="mx-auto max-w-3xl px-6 py-16 md:py-24">
+      <!-- 眉题 -->
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-3 text-[11px] uppercase tracking-[0.28em] text-[var(--skin-faint)]">
+        <span>随笔 · Essay</span>
+        <time datetime={post.data.date.toISOString()} class="tracking-[0.2em]">
+          {formatDate(post.data.date)}
+        </time>
+        <span class="tracking-[0.2em]">{minutes} 分钟读完</span>
+        <span class="ml-auto normal-case tracking-normal">
+          <StyleSwitcher client:load defaultSkin="essay" />
+        </span>
+      </div>
+
+      <!-- 大标题 -->
+      <header class="mt-10">
+        <h1 class="font-serif text-5xl font-normal leading-[1.08] tracking-tighter text-[var(--skin-text)] md:text-6xl">
+          {post.data.title}
+        </h1>
+        <p class="mt-6 max-w-md font-serif text-lg italic leading-relaxed text-[var(--skin-muted)]">
+          {post.data.description}
+        </p>
+        <div class="mt-8 flex items-center gap-4 border-t border-[var(--skin-line)] pt-6 text-[12px] uppercase tracking-[0.2em] text-[var(--skin-faint)]">
+          <span class="font-serif normal-case italic tracking-normal text-[var(--skin-muted)]">Lisk</span>
+          <span aria-hidden="true">·</span>
+          <span>{post.data.tags.join(' / ')}</span>
+        </div>
+      </header>
+
+      <!-- 正文：暖米色、衬线标题、无衬线正文、首字母下沉、滚动渐显 -->
+      <div class="mt-16 border-t border-[var(--skin-line)] pt-12">
+        <div id="reveal-root" class="article drop-cap skin-article">
+          <slot />
+        </div>
+      </div>
+
+      <!-- 评论区 -->
+      <CommentsSection client:load slug={post.id} />
+
+      <!-- 其余随笔：编号式编辑列表 -->
+      <section class="mt-24 border-t border-[var(--skin-line)] pt-14" aria-label="更多随笔">
+        <h2 class="text-[11px] uppercase tracking-[0.28em] text-[var(--skin-faint)]">
+          更多随笔 · More Essays
+        </h2>
+        <ul class="mt-6">
+          {
+            others.map((p, i) => (
+              <li>
+                <a
+                  href={`/essay/${p.id}`}
+                  class="group flex items-baseline gap-6 border-b border-[var(--skin-line)] py-5 transition-colors duration-300 hover:bg-[var(--skin-accent-soft)]"
+                >
+                  <span class="font-serif text-sm italic tabular-nums text-[var(--skin-faint)]">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span class="font-serif text-2xl tracking-tight text-[var(--skin-text)] transition-all duration-500 group-hover:italic">
+                    {p.data.title}
+                  </span>
+                  <span class="ml-auto hidden shrink-0 text-[12px] tabular-nums text-[var(--skin-faint)] sm:block">
+                    {p.data.date.toISOString().slice(0, 10)}
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+
+    <!-- 首帧前挂载渐显容器（不闪烁） -->
+    <script is:inline>
+      (function () {
+        var el = document.getElementById('reveal-root');
+        if (
+          el &&
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+          el.classList.add('js-reveal');
+        }
+      })();
+    </script>
+    <ScrollReveal client:load root="#reveal-root" />
+  </div>
+</BaseLayout>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#1d1d1f"/>
+  <!-- 四相：四个象限的四色圆点 -->
+  <circle cx="21" cy="21" r="8" fill="#2eaadc"/>
+  <circle cx="43" cy="21" r="8" fill="#f9f8f6"/>
+  <circle cx="21" cy="43" r="8" fill="#0078d4"/>
+  <circle cx="43" cy="43" r="8" fill="#0071e3"/>
+</svg>

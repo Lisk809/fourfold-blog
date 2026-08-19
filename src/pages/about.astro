@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TagWall from '../components/react/TagWall.tsx';
+import { SITE, SOCIALS, SOCIAL_ICONS } from '../lib/site';
+
+// 个性标签（QQ 个性标签墙数据位点）
+const personalityTags = [
+  '文学',
+  '化学竞赛',
+  'ACG',
+  '车万',
+  'INTP',
+  '作曲',
+  '小提琴手',
+];
+
+// 工具箱（技术栈）
+const toolset = [
+  'JavaScript / TypeScript',
+  'React',
+  'Vue',
+  'Astro',
+  'Node.js',
+  'Python',
+  'C++',
+  'Tailwind CSS',
+  'Figma',
+  'Typst'
+];
+---
+
+<BaseLayout
+  title={`关于 · ${SITE.author} · ${SITE.name}`}
+  description={`关于 ${SITE.author} 与${SITE.name}。`}
+  skin="work"
+  path="/about"
+>
+  <div class="min-h-screen bg-[#f5f5f7] text-[#1d1d1f]">
+    <div class="mx-auto max-w-3xl px-6 py-20 text-center md:py-28">
+      <!-- 头像：字母徽章 -->
+      <div
+        class="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-[#1d1d1f] shadow-[0_4px_12px_rgba(0,0,0,0.16)]"
+        aria-hidden="true"
+      >
+
+      </div>
+
+      <h1 class="mt-10 text-5xl font-semibold tracking-tight md:text-6xl">
+        你好，我是 {SITE.author}
+      </h1>
+      <p class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-[#6e6e73]">
+        一名高中生，前端爱好者。擅长前端技术栈，
+        也喜欢在各个程序领域闲逛。
+      </p>
+
+      <!-- 社交链接 -->
+      <div class="mt-10 flex flex-wrap items-center justify-center gap-2.5">
+        {
+          SOCIALS.map((s) => (
+            <a
+              href={s.href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={s.label}
+              title={s.label}
+              class="flex h-11 w-11 items-center justify-center rounded-full border border-[#d2d2d7] bg-white/80 text-[#6e6e73] transition-all duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)] hover:-translate-y-0.5 hover:border-[var(--brand)] hover:text-[var(--brand)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] active:scale-95"
+              style={`--brand:${s.brand}`}
+            >
+              <span set:html={SOCIAL_ICONS[s.icon]} />
+            </a>
+          ))
+        }
+      </div>
+
+      <!-- 信条 -->
+      <section class="mt-16 text-left">
+        <h2 class="text-[12px] font-semibold uppercase tracking-[0.24em] text-[#0071e3]">
+          我的信条
+        </h2>
+        <ul class="mt-6 space-y-4 text-[15px] leading-relaxed text-[#1d1d1f]/85">
+          <li class="flex gap-4">
+            <span class="mt-[9px] h-[7px] w-[7px] shrink-0 rounded-full bg-[#0071e3]" aria-hidden="true" />
+            内容决定形式。
+          </li>
+          <li class="flex gap-4">
+            <span class="mt-[9px] h-[7px] w-[7px] shrink-0 rounded-full bg-[#0071e3]" aria-hidden="true" />
+            欲多则减，欲谦不冕。
+          </li>
+        </ul>
+      </section>
+
+      <!-- 工具箱 -->
+      <section class="mt-16 text-left">
+        <h2 class="text-[12px] font-semibold uppercase tracking-[0.24em] text-[#0071e3]">
+          工具箱
+        </h2>
+        <div class="mt-6 flex flex-wrap gap-2.5">
+          {
+            toolset.map((s) => (
+              <span
+                key={s}
+                class="rounded-full border border-[#d2d2d7] bg-white/80 px-4 py-1.5 text-[13px] text-[#1d1d1f]/80 transition-colors duration-300 hover:border-[#0071e3] hover:text-[#0071e3]"
+              >
+                {s}
+              </span>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- 个性标签：QQ 标签墙 -->
+      <section class="mt-16 text-left">
+        <h2 class="text-[12px] font-semibold uppercase tracking-[0.24em] text-[#0071e3]">
+          个性标签 · Tags
+        </h2>
+        <p class="mt-5 text-[15px] leading-relaxed text-[#6e6e73]">
+          拆开来看，大概就是这些词。
+        </p>
+        <div class="mx-auto mt-8 max-w-sm">
+          <TagWall client:load tags={personalityTags} maxSize={26} />
+        </div>
+      </section>
+
+      <!-- 联系 -->
+      <section class="mt-16 text-left">
+        <h2 class="text-[12px] font-semibold uppercase tracking-[0.24em] text-[#0071e3]">
+          联系
+        </h2>
+        <p class="mt-5 text-[15px] leading-relaxed text-[#6e6e73]">
+          想聊聊设计、前端或者车万？欢迎
+          <a href="/guestbook" class="text-[#0071e3] hover:underline">在留言板写字</a>
+          ，或者通过上面的社交链接找到我。我回消息不快，但会认真。
+        </p>
+      </section>
+
+      <p class="mt-20 border-t border-[#d2d2d7] pt-8 text-[12px] uppercase tracking-[0.24em] text-[#86868b]">
+        {SITE.name} · {SITE.nameEn} · since {SITE.since}
+      </p>
+    </div>
+  </div>
+</BaseLayout>

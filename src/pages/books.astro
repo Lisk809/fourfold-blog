@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BookshelfApp from '../components/react/BookshelfApp.tsx';
+import { getCollection } from 'astro:content';
+
+const books = (await getCollection('books')).map((b) => ({
+  slug: b.id,
+  title: b.data.title,
+  author: b.data.author,
+  status: b.data.status,
+  year: b.data.year,
+  rating: b.data.rating,
+  review: b.data.review,
+  quote: b.data.quote,
+}));
+---
+
+<BaseLayout
+  title="读书 · Lisk's Blog"
+  description="我的阅读宇宙 —— 在读、计划与已读的私人书架。"
+  skin="essay"
+  path="/books"
+>
+  <div class="min-h-screen bg-[#F9F8F6] text-[#1c1c1c]">
+    <div class="mx-auto max-w-4xl px-6 py-16 md:py-24">
+      <header>
+        <p class="text-[11px] uppercase tracking-[0.28em] text-[#1c1c1c]/40">
+          Bookshelf · Editorial 风格
+        </p>
+        <h1 class="mt-5 font-serif text-6xl font-normal leading-[0.95] tracking-tighter">
+          我的阅读宇宙
+        </h1>
+        <p class="mt-5 font-serif text-xl italic text-[#1c1c1c]/60">
+          Bibliophile
+        </p>
+        <p class="mt-6 max-w-lg text-[14px] leading-relaxed text-[#1c1c1c]/60">
+          书是私人档案馆。圆点评分是单色的，因为阅读这件事，本来就不需要太多色彩。
+        </p>
+      </header>
+
+      <div class="mt-14">
+        <BookshelfApp client:load books={books} />
+      </div>
+    </div>
+  </div>
+</BaseLayout>
