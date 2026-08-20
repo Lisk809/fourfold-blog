@@ -14,6 +14,7 @@ const QUICK_LINKS = [
   { href: '/', label: '首页' },
   { href: '/snippet', label: '碎碎念' },
   { href: '/archive', label: '归档' },
+  { href: '/photos', label: '影集' },
   { href: '/books', label: '读书' },
   { href: '/guestbook', label: '留言' },
   { href: '/now', label: 'Now' },
